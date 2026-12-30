@@ -41,6 +41,20 @@ test('Smoke test do aplicativo: demo, navegação, conversa, histórico, isolame
  assert.match(root.innerHTML,/Agenda comercial/);
  await vm.runInContext("action({dataset:{action:'followup-draft',id:'sample'}})",context);
  assert.match(root.innerHTML,/Gostaríamos de saber/);
+ await vm.runInContext("action({dataset:{action:'nav',page:'inbox'}})",context);
+ assert.match(root.innerHTML,/Central de atendimento/);
+ assert.match(root.innerHTML,/Demonstração com mensagens fictícias/);
+ await vm.runInContext("action({dataset:{action:'inbox-draft',id:'258000000001'}})",context);
+ assert.match(root.innerHTML,/147/);
+ assert.equal(vm.runInContext("data.leads.find(l=>l.contact==='258000000001').consent",context),false);
+ assert.doesNotMatch(root.innerHTML,/Abrir WhatsApp/);
+ await vm.runInContext("action({dataset:{action:'nav',page:'inbox'}})",context);
+ await vm.runInContext("action({dataset:{action:'inbox-lead',id:'258000000003'}})",context);
+ assert.equal(vm.runInContext("data.leads.find(l=>l.contact==='258000000003').stage",context),'Opt-out');
+ await vm.runInContext("action({dataset:{action:'nav',page:'inbox'}})",context);
+ await vm.runInContext("action({dataset:{action:'inbox-review',id:'258000000002'}})",context);
+ assert.equal(vm.runInContext("data.inboxHandled['demo-msg2']",context),true);
+ 
  
  
  await vm.runInContext("action({dataset:{action:'nav',page:'admin'}})",context);
