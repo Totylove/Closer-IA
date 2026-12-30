@@ -52,3 +52,10 @@ Foram aprovados 24 testes do motor local e um teste de navegação simulada, inc
 ## Actualização 0.4 — Piloto automático (desligado)
 
 Migração `supabase/autoreply.sql` acrescenta estados de resposta na caixa de entrada. O webhook com assinatura HMAC só considera eventos novos; mensagens duplicadas não são reenviadas. Se for autorizada a operação real, configurar as secrets `META_WHATSAPP_ACCESS_TOKEN`, `META_GRAPH_API_VERSION`, `V360_WHATSAPP_PILOT_PHONE_ID` (ID oficial exacto) e, por último, `V360_WHATSAPP_AUTOREPLY_ENABLED=true` apenas após validação da política de preços e do número. O piloto utiliza regras locais, não OpenAI, somente texto recente iniciado pelo cliente; não há templates ou campanhas. Opt-out é respeitado, pagamentos e casos complexos são encaminhados à caixa de entrada, envio de resultado incerto não é repetido automaticamente. O estado enviado significa aceitação pela Graph API e não confirmação de entrega. Para desligar, remover a flag. Antes de piloto real, verificar consentimento, privacidade, monitorização da caixa por humano e testar com um contacto autorizado. Não configurar credenciais em GitHub.
+
+## Actualização 0.5 — Operação comercial, encomendas e seguimentos
+
+- Agenda comercial com seguimentos vencidos e futuros, apenas para contactos com consentimento activo. Rascunhos para envio manual; nenhuma campanha automática.
+- Encomendas associadas ao cliente e ao catálogo. Preço fixado no momento do registo, quantidade e total em MZN, histórico de mudança de estado, pagamento e reembolso com confirmação humana, produção e entrega.
+- Indicadores de encomendas, valor confirmado manualmente e entrega. Não é uma integração bancária nem contabilidade certificada.
+- O campo orders é guardado no workspace existente isolado por empresa; workspaces antigos sem este campo continuam compatíveis. Testes locais não fazem chamadas pagas nem transações reais.
