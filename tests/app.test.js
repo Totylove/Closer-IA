@@ -59,6 +59,15 @@ test('Smoke test do aplicativo: demo, navegação, conversa, histórico, isolame
  
  await vm.runInContext("action({dataset:{action:'nav',page:'admin'}})",context);
  assert.match(root.innerHTML,/Empresa B/);
+ vm.runInContext("demo.subscriptions=[{id:'period1',company_id:'demo-cv',plan:'Básico',starts_on:'2026-12-01',ends_on:'2026-12-31',amount:497,payment_status:'Pendente',payment_method:'A definir',reference:''}]",context);
+ await vm.runInContext("action({dataset:{action:'nav',page:'billing'}})",context);
+ assert.match(root.innerHTML,/Subscrições globais/);
+ assert.match(root.innerHTML,/497/);
+ await vm.runInContext("action({dataset:{action:'sub-void',id:'period1'}})",context);
+ assert.equal(vm.runInContext("subscriptions[0].payment_status",context),'Anulada');
+ await vm.runInContext("action({dataset:{action:'nav',page:'plans'}})",context);
+ assert.match(root.innerHTML,/Validade e pagamentos/);
+ 
  vm.runInContext("demo.companies[1].status='Suspensa'",context);
  await vm.runInContext("selectCompany('test2')",context);
  assert.equal(vm.runInContext('data',context),null);
