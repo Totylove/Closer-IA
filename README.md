@@ -15,7 +15,7 @@ Projecto dedicado existente: Closer IA. Inspeccionar tabelas antes de executar `
 Para o primeiro superadmin, o responsável regista-se e confirma o e-mail. No SQL Editor, apenas o administrador do projecto deve inserir o UUID confirmado em `v360_admins` (ver comentário no SQL). Nunca aceitar a função de superadmin a partir do cliente. Antes de tráfego real, configurar URL/Auth redirects, SMTP, MFA do superadmin, recuperação de senha, rate limits, backups, auditoria e testes de carga.
 
 ## Vercel
-O ficheiro `vercel.json` está preparado para hosting estático. Importar o repositório privado Totylove/Closer-IA para uma conta Vercel com plano adequado à finalidade comercial. Não activar subscrições sem autorização. Hobby não autoriza uso comercial; não usar para operação de clientes reais.
+O ficheiro `vercel.json` está preparado para hosting estático. Importar o repositório Totylove/Closer-IA (actualmente público) para uma conta Vercel com plano adequado à finalidade comercial. Não activar subscrições sem autorização. Hobby não autoriza uso comercial; não usar para operação de clientes reais.
 
 ## Integrações futuras (não activas)
 - WhatsApp Cloud API: servidor dedicado, verificação de webhook (assinatura HMAC, challenge), associação segura de número à empresa, deduplicação, consentimento, opt-out, templates e janela de conversa; tokens exclusivamente no servidor.
@@ -25,8 +25,8 @@ O ficheiro `vercel.json` está preparado para hosting estático. Importar o repo
 
 ## Testes
 ```sh
-node --test tests/engine.test.js
+node --test tests/*.test.js
 # Teste UI opcional: requer Python Playwright e Chromium instalados
 python tests/browser.py
 ```
-As respostas do motor local foram testadas em 24 casos, incluindo preços, opt-out, pagamentos e encaminhamento humano.
+Foram aprovados 24 testes do motor local e um teste de navegação simulada, incluindo preços, opt-out, pagamentos e encaminhamento humano.
