@@ -35,3 +35,8 @@ test('Encomendas: só avança para pago depois de verificação',()=>{
 test('Relatório: exclui pedidos pendentes, cancelados e reembolsados das receitas',()=>{
  const e=require('../engine'),x=e.orderSummary([{status:'Pago',total:147},{status:'Entregue',total:147},{status:'Aguardando pagamento',total:147},{status:'Cancelado',total:147},{status:'Reembolsado',total:147}]);assert.deepEqual(x,{total:5,paid:2,revenue:294,pending:1,delivered:1});
 });
+test('Central: agrupa mensagens por contacto e detecta opt-out',()=>{
+ const e=require('../engine'),rows=[{id:'1',sender:'258871111111',received_at:'2026-12-31T10:00:00Z',reply_status:'manual'},{id:'2',sender:'258871111111',received_at:'2026-12-31T11:00:00Z',reply_status:'opt_out'},{id:'3',sender:'258872222222',received_at:'2026-12-31T09:00:00Z',reply_status:'sent'}];
+ const g=e.inboxGroups(rows,{'1':true});assert.equal(g.length,2);assert.equal(g[0].latest.id,'2');assert.equal(g[0].pending,1);assert.equal(g[0].optout,true);assert.equal(g[1].pending,0);
+ assert.equal(e.contactKey('87 111 1111'),e.contactKey('+258871111111'));
+});
