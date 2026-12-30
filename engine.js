@@ -31,5 +31,10 @@ const transitions={'Aguardando pagamento':['Pagamento por verificar','Cancelado'
 const orderTotal=(price,quantity)=>{const p=Number(price),q=Number(quantity);if(!Number.isFinite(p)||p<0||p>100000000||!Number.isInteger(q)||q<1||q>1000)throw Error('Preço ou quantidade inválida.');return Math.round(p*100)*q/100};
 const canTransition=(old,next)=>Boolean(transitions[old]?.includes(next));
 const orderSummary=orders=>{const paid=orders.filter(o=>['Pago','Em produção','Entregue'].includes(o.status));return {total:orders.length,paid:paid.length,revenue:paid.reduce((sum,o)=>sum+Math.round(Number(o.total)*100),0)/100,pending:orders.filter(o=>['Aguardando pagamento','Pagamento por verificar'].includes(o.status)).length,delivered:orders.filter(o=>o.status==='Entregue').length}};
-const exported={initial,respond,money,norm,mzPhone,eligible,leadCSV,isDue,orderStates,orderTotal,canTransition,orderSummary};if(typeof module!=='undefined')module.exports=exported;else root.V360=exported;
+const inboxGroups=(inbox,handled={})=>{
+ const groups=new Map();for(const m of inbox){if(!m.sender||!m.id)continue;if(!groups.has(m.sender))groups.set(m.sender,[]);groups.get(m.sender).push(m)}
+ return [...groups].map(([sender,messages])=>{messages.sort((a,b)=>Date.parse(b.received_at)-Date.parse(a.received_at));const optout=messages.some(m=>m.reply_status==='opt_out');return {sender,messages,latest:messages[0],pending:messages.filter(m=>!handled[m.id]&&m.reply_status!=='sent').length,optout}}).sort((a,b)=>Date.parse(b.latest.received_at)-Date.parse(a.latest.received_at));
+};
+const contactKey=v=>mzPhone(v)||String(v||'').replace(/\D/g,'');
+const exported={initial,respond,money,norm,mzPhone,eligible,leadCSV,isDue,orderStates,orderTotal,canTransition,orderSummary,inboxGroups,contactKey};if(typeof module!=='undefined')module.exports=exported;else root.V360=exported;
 })(typeof window==='undefined'?globalThis:window);
