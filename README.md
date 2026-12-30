@@ -59,3 +59,10 @@ Migração `supabase/autoreply.sql` acrescenta estados de resposta na caixa de e
 - Encomendas associadas ao cliente e ao catálogo. Preço fixado no momento do registo, quantidade e total em MZN, histórico de mudança de estado, pagamento e reembolso com confirmação humana, produção e entrega.
 - Indicadores de encomendas, valor confirmado manualmente e entrega. Não é uma integração bancária nem contabilidade certificada.
 - O campo orders é guardado no workspace existente isolado por empresa; workspaces antigos sem este campo continuam compatíveis. Testes locais não fazem chamadas pagas nem transações reais.
+
+## Actualização 0.6 — Central de atendimento
+
+- Agrupamento das 100 mensagens recentes por contacto, com filtros de pendentes e opt-out, estado da resposta e histórico. Uma conversa revista não implica envio nem entrega.
+- Importação explícita para o CRM com consentimento de seguimento desactivado por padrão, sem criar clientes duplicados pelo número. Opt-out bloqueia a preparação de seguimentos na central.
+- Preparação de resposta local a partir de mensagem recebida; revisão humana e cópia manual. A demonstração contém três conversas fictícias, não liga ao WhatsApp.
+- O backend continua desactivado para envio real até autorização Meta, tokens e verificação. Nenhuma chamada paga.
