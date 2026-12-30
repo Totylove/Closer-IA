@@ -31,3 +31,34 @@ test('OpenAI uses authorization, company isolation, quota and review; no real ne
  const r=await h(new Request('https://test.invalid',{method:'POST',headers:{authorization:'Bearer mock'},body:JSON.stringify({company_id:'b1111111-1111-4111-8111-111111111111',message:'quanto custa?',approved:true})}));
  assert.equal(r.status,200);assert.equal((await r.json()).review_required,true);assert.equal(calls.length,4);assert.doesNotMatch(calls[3].opts.body,/PRIVATE/);assert.equal(JSON.parse(calls[3].opts.body).store,false)
 });
+
+test('Pilot auto-reply: no duplicate, only recent user text, scoped number, no OpenAI',async()=>{
+ const calls=[],values={V360_WHATSAPP_RECEIVE_ENABLED:'true',META_APP_SECRET:'mock-secret',META_WEBHOOK_VERIFY_TOKEN:'mock-token',SUPABASE_URL:'https://db.invalid',SUPABASE_SERVICE_ROLE_KEY:'mock-service',V360_WHATSAPP_AUTOREPLY_ENABLED:'true',V360_WHATSAPP_PILOT_PHONE_ID:'1234',META_WHATSAPP_ACCESS_TOKEN:'mock-token',META_GRAPH_API_VERSION:'v99.0'};
+ const seen=new Set();
+ const h=edge('v360-whatsapp',values,async(url,opts)=>{
+  calls.push({url,opts});
+  if(url.includes('v360_channels'))return new Response('[{"company_id":"test"}]');
+  if(url.includes('on_conflict')){const rows=JSON.parse(opts.body).filter(x=>!seen.has(x.external_id));rows.forEach(x=>seen.add(x.external_id));return new Response(JSON.stringify(rows))}
+  if(url.includes('v360_inbox')&&opts.method!=='PATCH')return new Response('[]');
+  if(url.includes('v360_workspaces'))return new Response('[{"data":{"catalog":[{"id":"cv","name":"Currículo","price":147,"active":true}]}}]');
+  if(url.includes('graph.facebook.com'))return new Response('{"messages":[{"id":"wamid.mock"}]}');
+  return new Response('{}');
+ });
+ const send=async(id,body,ts,phone='1234')=>{
+  const payload=JSON.stringify({object:'whatsapp_business_account',entry:[{changes:[{field:'messages',value:{metadata:{phone_number_id:phone},messages:[{id,from:'258841234567',type:'text',text:{body},timestamp:String(ts)}]}}]}]});
+  const sig='sha256='+createHmac('sha256','mock-secret').update(payload).digest('hex');
+  return h(new Request('https://test.invalid',{method:'POST',body:payload,headers:{'x-hub-signature-256':sig}}));
+ };
+ const now=Math.floor(Date.now()/1000);
+ assert.equal((await send('a','Quanto custa?',now)).status,200);
+ await send('a','Quanto custa?',now);
+ await send('b','Quanto custa?',now-25*3600);
+ await send('c','Já paguei',now);
+ await send('d','Parar mensagens',now);
+ await send('e','Quanto custa?',now,'1235');
+ const outbound=calls.filter(c=>c.url.includes('graph.facebook.com'));assert.equal(outbound.length,1);
+ assert.match(JSON.parse(outbound[0].opts.body).text.body,/147 MT/);
+ assert.equal(calls.some(c=>c.url.includes('openai')),false);
+ const states=calls.filter(c=>c.opts.method==='PATCH').map(c=>JSON.parse(c.opts.body).reply_status);
+ assert.deepEqual(states,['sent','human','human','opt_out']);
+});
