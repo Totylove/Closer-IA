@@ -21,6 +21,17 @@ test('Smoke test do aplicativo: demo, navegação, conversa, histórico, isolame
  assert.equal(vm.runInContext('data.catalog.length',context),0);
  await vm.runInContext("selectCompany('demo-cv')",context);
  assert.equal(vm.runInContext('data.catalog[0].price',context),147);
+ vm.runInContext("data.leads.push({id:'sample',name:'Cliente fictício',contact:'872000000',consent:true,stage:'Interessado',followup:'2026-12-31',notes:'Teste'})",context);
+ await vm.runInContext("action({dataset:{action:'nav',page:'crm'}})",context);
+ assert.match(root.innerHTML,/Cliente fictício/);
+ assert.match(root.innerHTML,/Exportar CSV/);
+ await vm.runInContext("action({dataset:{action:'edit-lead',id:'sample'}})",context);
+ assert.match(root.innerHTML,/Editar cliente/);
+ await vm.runInContext("action({dataset:{action:'desk-lead',id:'sample'}})",context);
+ vm.runInContext("draftText='Resposta fictícia';render()",context);
+ assert.match(root.innerHTML,/Resposta fictícia/);
+ assert.doesNotMatch(root.innerHTML,/Abrir WhatsApp/);
+ 
  await vm.runInContext("action({dataset:{action:'nav',page:'admin'}})",context);
  assert.match(root.innerHTML,/Empresa B/);
  vm.runInContext("demo.companies[1].status='Suspensa'",context);
