@@ -1,0 +1,8 @@
+const test=require('node:test'), assert=require('node:assert/strict'),{initial,respond}=require('../engine');
+const cases=[
+['Olá','Novo',/bem-vindo/i],['Quanto custa?','Interessado',/147/],['Qual é o preço?','Interessado',/147/],['Tem promoção?','Interessado',/147/],['Já tenho um CV antigo','Interessado',/currículo antigo/],['Quero um de raiz','Interessado',/dados/],['Como pago?','Aguardando pagamento',/pagamento/],['M-Pesa','Aguardando pagamento',/pagamento/],['Já paguei','Aguardando verificação',/verificação/],['Enviei comprovativo','Aguardando verificação',/manual/],['Quero falar com humano','Atendimento humano',/encaminhar/],['Tenho reclamação','Atendimento humano',/encaminhar/],['Parar mensagens','Opt-out',/consentimento/],['Não quero mensagens','Opt-out',/consentimento/],['Fazem currículo em inglês?','Interessado',/inglês/],['Quanto tempo demora?','Interessado',/prazo/],['Que modelos têm?','Interessado',/modelos/],['Qual é o horário?','Interessado',/sábado/],['Quais serviços oferecem?','Interessado',/147/],['Quero comprar','Aguardando pagamento',/comprovativo/]];
+for(const [q,stage,re] of cases)test(q,()=>{const r=respond(q,initial());assert.equal(r.stage,stage);assert.match(r.text,re)});
+test('Preço alterado é reflectido',()=>{const d=initial();d.catalog[0].price=250;assert.match(respond('Quanto custa?',d).text,/250/)});
+test('Produto inactivo não é apresentado',()=>{const d=initial();d.catalog[0].active=false;assert.doesNotMatch(respond('Quanto custa?',d).text,/147/)});
+test('Pedido desconhecido encaminhado',()=>assert.equal(respond('xyzzy',initial()).stage,'Atendimento humano'));
+test('Instâncias de teste independentes',()=>{const a=initial(),b=initial();a.catalog[0].price=300;assert.equal(b.catalog[0].price,147)});

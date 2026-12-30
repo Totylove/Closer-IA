@@ -1,0 +1,24 @@
+(function(root){
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const money=n=>new Intl.NumberFormat('pt-MZ',{maximumFractionDigits:2}).format(Number(n))+' MT';
+const initial=()=>({catalog:[{id:'cv',name:'Currículo profissional personalizado',price:147,description:'Escolha um modelo, envie o CV antigo ou os seus dados, efectue o pagamento e receba o currículo personalizado.',active:true}],training:{name:'Assistente CV',greeting:'Olá! Seja bem-vindo 😊',tone:'Consultivo, acolhedor e breve; perguntar uma coisa de cada vez.',process:'Solicitar CV antigo ou dados, apresentar modelos, aguardar comprovativo e confirmação humana, depois produzir o currículo.',payment:'Solicite os dados de pagamento ao responsável. Envie o comprovativo para verificação manual.',hours:'Segunda a sábado — horário a confirmar',fallback:'Vou encaminhar a sua questão para a nossa equipa.',faq:[{question:'Fazem currículo em inglês?',answer:'Podemos verificar a disponibilidade com a equipa. Prefere português ou inglês?'},{question:'Quanto tempo demora?',answer:'A equipa confirma o prazo após receber os dados e o pagamento.'}]},leads:[],sessions:[]});
+function respond(input,data,history=[]){
+ const t=norm(input), cfg=data.training, items=data.catalog.filter(x=>x.active), p=items.find(x=>norm(x.name).split(/\s+/).some(w=>w.length>4&&t.includes(w)))||items[0];
+ if(/\b(parar|cancelar mensagens|nao quero mensagens|opt.out|remover contacto|descadastrar)\b/.test(t))return {text:'Compreendido. Não enviaremos mais mensagens de seguimento sem novo consentimento.',stage:'Opt-out'};
+ if(/comprovativo|ja paguei|paguei|transferi|recibo|confirmar pagamento/.test(t))return {text:'Obrigado. O pagamento ainda precisa de verificação pela equipa. Vou encaminhar o comprovativo para confirmação manual.',stage:'Aguardando verificação'};
+ if(/reclam|fraude|devolu|reembolso|humano|atendente|responsavel|gerente|insatisfeito/.test(t))return {text:cfg.fallback+' Um responsável poderá ajudar.',stage:'Atendimento humano'};
+ const faq=cfg.faq.find(f=>norm(f.question).replace(/[?]/g,'')===t.replace(/[?]/g,'')|| (norm(f.question).includes('ingles')&&t.includes('ingles')) || (norm(f.question).includes('demora')&&/demora|prazo|entrega/.test(t)));
+ if(faq)return {text:faq.answer,stage:'Interessado'};
+ if(/preco|quanto custa|valor|promoc|custa|quanto fica|barato|desconto/.test(t)&&p)return {text:p.name+' — '+money(p.price)+'. '+(p.id==='cv'?'Já possui um currículo antigo ou pretende criar de raiz?':'Gostaria de saber mais sobre este serviço?'),stage:'Interessado'};
+ if(/m.pesa|emola|e.mola|como pago|pagamento|conta bancaria/.test(t))return {text:cfg.payment,stage:'Aguardando pagamento'};
+ if(/modelo|template|design|exemplo|catalogo/.test(t))return {text:'Temos opções de modelos. '+(p?p.name+' — '+money(p.price)+'. ':'')+' A equipa pode apresentar as opções disponíveis para escolher.',stage:'Interessado'};
+ if(/cv antigo|curriculo antigo|ja tenho|tenho um|de raiz|nao tenho|dados/.test(t))return {text:p?.id==='cv'?'Perfeito! Pode enviar o currículo antigo ou os dados necessários para criar o novo. Vamos apresentar os modelos para escolher.':'Obrigado! '+cfg.process,stage:'Interessado'};
+ if(/horario|abrem|aberto|funcionamento/.test(t))return {text:cfg.hours,stage:'Interessado'};
+ if(/quero|comprar|encomendar|contratar|aceito|avancar/.test(t))return {text:cfg.process+' '+cfg.payment,stage:'Aguardando pagamento'};
+ if(/^(ola|oi|bom dia|boa tarde|boa noite|hello|hey)[!. ]*$/.test(t))return {text:cfg.greeting+' Em que serviço podemos ajudar?',stage:'Novo'};
+ if(/obrigad|valeu/.test(t))return {text:'Com prazer! Se precisar de mais informações, estamos à disposição.',stage:'Interessado'};
+ if(/servico|produto|vende|fazem|oferece/.test(t)&&items.length)return {text:items.slice(0,5).map(x=>x.name+' — '+money(x.price)).join('; ')+'. Qual lhe interessa?',stage:'Interessado'};
+ return {text:cfg.fallback,stage:'Atendimento humano'};
+}
+const exported={initial,respond,money,norm};if(typeof module!=='undefined')module.exports=exported;else root.V360=exported;
+})(typeof window==='undefined'?globalThis:window);
