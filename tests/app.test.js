@@ -31,6 +31,17 @@ test('Smoke test do aplicativo: demo, navegação, conversa, histórico, isolame
  vm.runInContext("draftText='Resposta fictícia';render()",context);
  assert.match(root.innerHTML,/Resposta fictícia/);
  assert.doesNotMatch(root.innerHTML,/Abrir WhatsApp/);
+ await vm.runInContext("action({dataset:{action:'nav',page:'orders'}})",context);
+ assert.match(root.innerHTML,/Nova encomenda/);
+ vm.runInContext("data.orders=[{id:'order1',customer:'Cliente fictício',product:'Currículo',quantity:1,total:147,status:'Pagamento por verificar',method:'M-Pesa',at:new Date().toISOString()}];render()",context);
+ assert.match(root.innerHTML,/Pagamento por verificar/);
+ await vm.runInContext("action({dataset:{action:'order-state',id:'order1',next:'Pago'}})",context);
+ assert.equal(vm.runInContext("data.orders[0].status",context),'Pago');
+ await vm.runInContext("action({dataset:{action:'nav',page:'followups'}})",context);
+ assert.match(root.innerHTML,/Agenda comercial/);
+ await vm.runInContext("action({dataset:{action:'followup-draft',id:'sample'}})",context);
+ assert.match(root.innerHTML,/Gostaríamos de saber/);
+ 
  
  await vm.runInContext("action({dataset:{action:'nav',page:'admin'}})",context);
  assert.match(root.innerHTML,/Empresa B/);
