@@ -41,3 +41,10 @@ Foram aprovados 24 testes do motor local e um teste de navegação simulada, inc
 - `v360-ai-draft`: rascunhos revistos por humano; não envia automaticamente mensagens, não usa o CRM ou histórico. Antes de ativar, configure `OPENAI_API_KEY`, `V360_OPENAI_MODEL`, `V360_AI_GLOBAL_DAILY_LIMIT`, `V360_AI_COMPANY_DAILY_LIMIT` e `V360_AI_ENABLED=true` no Dashboard **só com autorização do titular, depois de validar preços e limites de cobrança**. Use orçamento na conta OpenAI; limite de pedidos não equivale a limite monetário. As chamadas têm cap de entrada/saída e só são efectuadas após clique explícito.
 - Nunca cole segredos em chats, código ou navegador; use os campos de secrets do serviço. Valide a privacidade, consentimento e retenção de dados, SMTP/redirects, recuperação de palavra-passe, teste TOTP real, piloto e políticas Meta antes de aceitar clientes.
 - Testes locais: `node --test tests/*.test.js` (31 testes aprovados, rede simulada para conectores). Não foi realizado teste em navegador real nem envio real.
+
+## Actualização 0.3 — Atendimento manual sem consumo de API
+
+- CRM responsivo com edição, pesquisa, filtros, datas de seguimento e exportação CSV protegida contra fórmulas.
+- Área de atendimento: gera um rascunho determinístico a partir da mensagem e do catálogo; o operador revê, altera e copia. Em conta real, pode abrir o WhatsApp com contacto móvel moçambicano e consentimento registado. A demonstração bloqueia a abertura do WhatsApp. O utilizador deve confirmar manualmente qualquer envio. Opt-out regista a revogação de consentimento e remove seguimentos.
+- Não há automação de mensagens, integração Meta activa nem custo adicional de OpenAI. Pagamentos continuam sujeitos a confirmação humana.
+- Para o piloto, criar empresa SmartOne — Currículos e aprovar o estado Teste; catálogo e treino são carregados na primeira abertura.
