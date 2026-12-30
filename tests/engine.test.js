@@ -6,3 +6,23 @@ test('Preço alterado é reflectido',()=>{const d=initial();d.catalog[0].price=2
 test('Produto inactivo não é apresentado',()=>{const d=initial();d.catalog[0].active=false;assert.doesNotMatch(respond('Quanto custa?',d).text,/147/)});
 test('Pedido desconhecido encaminhado',()=>assert.equal(respond('xyzzy',initial()).stage,'Atendimento humano'));
 test('Instâncias de teste independentes',()=>{const a=initial(),b=initial();a.catalog[0].price=300;assert.equal(b.catalog[0].price,147)});
+
+test('Contacto moçambicano válido e autorização explícita',()=>{
+ const e=require('../engine');
+ for(const n of ['872077272','+258 87 207 7272','00258872077272'])assert.equal(e.mzPhone(n),'258872077272');
+ for(const n of ['123','+351872077272','87x2077272','25887207727299'])assert.equal(e.mzPhone(n),'');
+ assert.equal(e.eligible({consent:true,contact:'872077272',stage:'Interessado'}),true);
+ assert.equal(e.eligible({consent:false,contact:'872077272',stage:'Interessado'}),false);
+ assert.equal(e.eligible({consent:true,contact:'872077272',stage:'Opt-out'}),false);
+});
+test('CSV protege contra fórmulas e preserva aspas',()=>{
+ const e=require('../engine'),s=e.leadCSV([{name:'=1+2',contact:'+258 87 207 7272',notes:'Teste "a"'}]);
+ assert.match(s,/"'=1\+2"/);assert.match(s,/"'\+258 87 207 7272"/);assert.match(s,/"Teste ""a"""/);
+});
+test('Seguimento vencido exige consentimento e negociação aberta',()=>{
+ const e=require('../engine'),l={consent:true,followup:'2026-12-30',stage:'Interessado'};
+ assert.equal(e.isDue(l,'2026-12-31'),true);
+ assert.equal(e.isDue({...l,followup:'2027-01-01'},'2026-12-31'),false);
+ assert.equal(e.isDue({...l,stage:'Venda concluída'},'2026-12-31'),false);
+ assert.equal(e.isDue({...l,consent:false},'2026-12-31'),false);
+});
