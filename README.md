@@ -66,3 +66,10 @@ Migração `supabase/autoreply.sql` acrescenta estados de resposta na caixa de e
 - Importação explícita para o CRM com consentimento de seguimento desactivado por padrão, sem criar clientes duplicados pelo número. Opt-out bloqueia a preparação de seguimentos na central.
 - Preparação de resposta local a partir de mensagem recebida; revisão humana e cópia manual. A demonstração contém três conversas fictícias, não liga ao WhatsApp.
 - O backend continua desactivado para envio real até autorização Meta, tokens e verificação. Nenhuma chamada paga.
+
+## Actualização 0.7 — Subscrições manuais
+
+- Registo de períodos por empresa, plano, datas, valor em MZN e estado de pagamento. Confirmar ou anular pendências manualmente; histórico preservado.
+- Tabela `v360_subscription_periods` com RLS: proprietário lê apenas a própria empresa; escrita administrativa exige AAL2 e cargo superadmin. Não há eliminação pelo cliente.
+- Indicadores administrativos de períodos, pendências e pagamentos confirmados. Os períodos não activam/desactivam empresas, não fazem débito nem são facturas fiscais. Validade é exibida, suspensão continua manual.
+- A autenticação do superadmin e integração Meta continuam pendentes. Sem contratação paga e sem mensagens reais de teste.
