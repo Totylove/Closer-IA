@@ -20,5 +20,11 @@ function respond(input,data,history=[]){
  if(/servico|produto|vende|fazem|oferece/.test(t)&&items.length)return {text:items.slice(0,5).map(x=>x.name+' — '+money(x.price)).join('; ')+'. Qual lhe interessa?',stage:'Interessado'};
  return {text:cfg.fallback,stage:'Atendimento humano'};
 }
-const exported={initial,respond,money,norm};if(typeof module!=='undefined')module.exports=exported;else root.V360=exported;
+const mzPhone=value=>{const raw=String(value||'').trim();if(!/^\+?[\d\s().-]+$/.test(raw))return '';let n=raw.replace(/\D/g,'');if(n.startsWith('00258'))n=n.slice(2);if(n.length===9)n='258'+n;return /^2588\d{8}$/.test(n)?n:''};
+const eligible=lead=>Boolean(lead&&lead.consent&&lead.stage!=='Opt-out'&&mzPhone(lead.contact));
+const csvCell=value=>{let s=String(value??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+const leadCSV=leads=>[['Cliente','Contacto','Estado','Consentimento','Próximo contacto','Notas'],...leads.map(l=>[l.name,l.contact,l.stage,l.consent?'Sim':'Não',l.followup||'',l.notes])].map(row=>row.map(csvCell).join(';')).join('\r\n');
+const today=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Maputo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return [parts.year,parts.month,parts.day].join('-')};
+const isDue=(lead,date=today())=>!!(lead.followup&&lead.followup<=date&&lead.consent&&!['Venda concluída','Perdido','Opt-out'].includes(lead.stage));
+const exported={initial,respond,money,norm,mzPhone,eligible,leadCSV,isDue};if(typeof module!=='undefined')module.exports=exported;else root.V360=exported;
 })(typeof window==='undefined'?globalThis:window);
