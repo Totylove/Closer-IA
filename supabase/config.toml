@@ -1,0 +1,5 @@
+[functions.v360-whatsapp]
+verify_jwt = false
+
+[functions.v360-ai-draft]
+verify_jwt = false

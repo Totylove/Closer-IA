@@ -12,10 +12,10 @@ Abra http://localhost:8080 e escolha **Experimentar demonstração**. Use soment
 ## Supabase
 Projecto dedicado existente: Closer IA. Inspeccionar tabelas antes de executar `supabase/schema.sql`; a migração cria somente tabelas prefixadas `v360_`. A chave pública e URL vão em `config.js`; jamais configurar service_role, secret key, tokens Meta ou OpenAI nesse ficheiro. Auth por email/password, registo e confirmação de email. O proprietário cria uma empresa pendente e o superadmin determina plano/estado. Cada empresa tem workspace isolado por RLS. Superadmin gere metadados, mas não pode ler o conteúdo privado de outras empresas. O controlo de revisão impede sobrescrever alterações concorrentes.
 
-Para o primeiro superadmin, o responsável regista-se e confirma o e-mail. No SQL Editor, apenas o administrador do projecto deve inserir o UUID confirmado em `v360_admins` (ver comentário no SQL). Nunca aceitar a função de superadmin a partir do cliente. Antes de tráfego real, configurar URL/Auth redirects, SMTP, MFA do superadmin, recuperação de senha, rate limits, backups, auditoria e testes de carga.
+Para o primeiro superadmin, o responsável regista-se e confirma o e-mail. No SQL Editor, o administrador do projecto reserva o e-mail em `v360_internal.admin_invites` (ver atualização 0.2); o cargo é concedido apenas quando a conta tem e-mail verificado. Nunca aceitar a função de superadmin a partir do cliente. Antes de tráfego real, configurar URL/Auth redirects, SMTP, teste real do MFA do superadmin, recuperação de senha, rate limits, backups, auditoria e testes de carga.
 
 ## Vercel
-O ficheiro `vercel.json` está preparado para hosting estático. Importar o repositório Totylove/Closer-IA (actualmente público) para uma conta Vercel com plano adequado à finalidade comercial. Não activar subscrições sem autorização. Hobby não autoriza uso comercial; não usar para operação de clientes reais.
+O ficheiro `vercel.json` está preparado para alojamento estático. Importar o repositório Totylove/Closer-IA (actualmente público) para uma conta Vercel com plano adequado à finalidade comercial. Não activar subscrições sem autorização. Hobby não autoriza uso comercial; não usar para operação de clientes reais.
 
 ## Integrações futuras (não activas)
 - WhatsApp Cloud API: servidor dedicado, verificação de webhook (assinatura HMAC, challenge), associação segura de número à empresa, deduplicação, consentimento, opt-out, templates e janela de conversa; tokens exclusivamente no servidor.
@@ -30,3 +30,14 @@ node --test tests/*.test.js
 python tests/browser.py
 ```
 Foram aprovados 24 testes do motor local e um teste de navegação simulada, incluindo preços, opt-out, pagamentos e encaminhamento humano.
+
+## Atualização 0.2 — Superadmin e conectores
+
+- `supabase/admin_security.sql`: convite privado de uso único, activado apenas após confirmação do e-mail. A gestão global exige TOTP/AAL2, aplicado também por RLS.
+- Para autorizar uma conta nova (após a migração), inserir o e-mail confirmado pelo titular em `v360_internal.admin_invites` via SQL Editor; não colocar endereços pessoais em código público.
+- `supabase/integrations.sql`: canais WhatsApp, caixa de entrada, limites de IA. Apenas a equipa autorizada pode criar associações de canais. O proprietário pode ler mensagens da sua empresa; superadmin não lê o conteúdo de outros clientes.
+- O webhook `v360-whatsapp` e o endpoint `v360-ai-draft` são publicados no projecto Closer IA como Edge Functions. Ambos recusam operação por padrão; configuração das credenciais e teste real continuam pendentes.
+- `v360-whatsapp`: recepção de mensagens e verificação HMAC, encaminhamento por phone_number_id e deduplicação. Não envia mensagens. Configure `META_APP_SECRET`, `META_WEBHOOK_VERIFY_TOKEN` e `V360_WHATSAPP_RECEIVE_ENABLED=true` no Dashboard **só depois de verificar a conta e autorizar o tratamento dos dados**. Registe o phone_number_id na tabela v360_channels ligado à empresa e habilite enabled; URL do webhook: https://mhedojwjvlrtshegihci.supabase.co/functions/v1/v360-whatsapp. A ligação Meta, envio, modelos e automações de seguimento não foram activados.
+- `v360-ai-draft`: rascunhos revistos por humano; não envia automaticamente mensagens, não usa o CRM ou histórico. Antes de ativar, configure `OPENAI_API_KEY`, `V360_OPENAI_MODEL`, `V360_AI_GLOBAL_DAILY_LIMIT`, `V360_AI_COMPANY_DAILY_LIMIT` e `V360_AI_ENABLED=true` no Dashboard **só com autorização do titular, depois de validar preços e limites de cobrança**. Use orçamento na conta OpenAI; limite de pedidos não equivale a limite monetário. As chamadas têm cap de entrada/saída e só são efectuadas após clique explícito.
+- Nunca cole segredos em chats, código ou navegador; use os campos de secrets do serviço. Valide a privacidade, consentimento e retenção de dados, SMTP/redirects, recuperação de palavra-passe, teste TOTP real, piloto e políticas Meta antes de aceitar clientes.
+- Testes locais: `node --test tests/*.test.js` (31 testes aprovados, rede simulada para conectores). Não foi realizado teste em navegador real nem envio real.
