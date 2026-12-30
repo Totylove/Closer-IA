@@ -40,3 +40,14 @@ test('Central: agrupa mensagens por contacto e detecta opt-out',()=>{
  const g=e.inboxGroups(rows,{'1':true});assert.equal(g.length,2);assert.equal(g[0].latest.id,'2');assert.equal(g[0].pending,1);assert.equal(g[0].optout,true);assert.equal(g[1].pending,0);
  assert.equal(e.contactKey('87 111 1111'),e.contactKey('+258871111111'));
 });
+test('Validade manual de subscrição distingue expirada, futura, teste e paga',()=>{
+ const e=require('../engine'),p={starts_on:'2026-12-01',ends_on:'2026-12-31',payment_status:'Pago'};
+ assert.equal(e.subscriptionState(p,'2026-12-31'),'Válida');
+ assert.equal(e.subscriptionState(p,'2027-01-01'),'Expirada');
+ assert.equal(e.subscriptionState(p,'2026-11-30'),'Futura');
+ assert.equal(e.subscriptionState({...p,payment_status:'Teste'},'2026-12-31'),'Em teste');
+ assert.equal(e.subscriptionState({...p,payment_status:'Pendente'},'2026-12-31'),'Pagamento pendente');
+ assert.equal(e.subscriptionState({...p,payment_status:'Anulada'},'2026-12-31'),'Anulada');
+ assert.equal(e.validPeriod('2026-12-31','2026-12-01'),false);
+ assert.equal(e.validPeriod('2026-12-01','2026-12-31'),true);
+});
