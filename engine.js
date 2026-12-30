@@ -36,5 +36,7 @@ const inboxGroups=(inbox,handled={})=>{
  return [...groups].map(([sender,messages])=>{messages.sort((a,b)=>Date.parse(b.received_at)-Date.parse(a.received_at));const optout=messages.some(m=>m.reply_status==='opt_out');return {sender,messages,latest:messages[0],pending:messages.filter(m=>!handled[m.id]&&m.reply_status!=='sent').length,optout}}).sort((a,b)=>Date.parse(b.latest.received_at)-Date.parse(a.latest.received_at));
 };
 const contactKey=v=>mzPhone(v)||String(v||'').replace(/\D/g,'');
-const exported={initial,respond,money,norm,mzPhone,eligible,leadCSV,isDue,orderStates,orderTotal,canTransition,orderSummary,inboxGroups,contactKey};if(typeof module!=='undefined')module.exports=exported;else root.V360=exported;
+const subscriptionState=(period,date=today())=>{if(period.payment_status==='Anulada')return 'Anulada';if(period.ends_on<date)return 'Expirada';if(period.starts_on>date)return 'Futura';return period.payment_status==='Pago'?'Válida':period.payment_status==='Teste'?'Em teste':'Pagamento pendente'};
+const validPeriod=(start,end)=>/^\d{4}-\d{2}-\d{2}$/.test(start)&&/^\d{4}-\d{2}-\d{2}$/.test(end)&&!Number.isNaN(Date.parse(start))&&!Number.isNaN(Date.parse(end))&&start<=end;
+const exported={initial,respond,money,norm,mzPhone,eligible,leadCSV,isDue,orderStates,orderTotal,canTransition,orderSummary,inboxGroups,contactKey,subscriptionState,validPeriod,today};if(typeof module!=='undefined')module.exports=exported;else root.V360=exported;
 })(typeof window==='undefined'?globalThis:window);
