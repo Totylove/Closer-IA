@@ -26,3 +26,12 @@ test('Seguimento vencido exige consentimento e negociação aberta',()=>{
  assert.equal(e.isDue({...l,stage:'Venda concluída'},'2026-12-31'),false);
  assert.equal(e.isDue({...l,consent:false},'2026-12-31'),false);
 });
+test('Encomendas: total em meticais e quantidade válida',()=>{
+ const e=require('../engine');assert.equal(e.orderTotal(147,2),294);assert.equal(e.orderTotal(10.07,3),30.21);assert.throws(()=>e.orderTotal(147,0));assert.throws(()=>e.orderTotal(147,1.5));
+});
+test('Encomendas: só avança para pago depois de verificação',()=>{
+ const e=require('../engine');assert.equal(e.canTransition('Aguardando pagamento','Pago'),false);assert.equal(e.canTransition('Pagamento por verificar','Pago'),true);assert.equal(e.canTransition('Pago','Em produção'),true);assert.equal(e.canTransition('Entregue','Cancelado'),false);assert.equal(e.canTransition('Cancelado','Pago'),false);
+});
+test('Relatório: exclui pedidos pendentes, cancelados e reembolsados das receitas',()=>{
+ const e=require('../engine'),x=e.orderSummary([{status:'Pago',total:147},{status:'Entregue',total:147},{status:'Aguardando pagamento',total:147},{status:'Cancelado',total:147},{status:'Reembolsado',total:147}]);assert.deepEqual(x,{total:5,paid:2,revenue:294,pending:1,delivered:1});
+});
